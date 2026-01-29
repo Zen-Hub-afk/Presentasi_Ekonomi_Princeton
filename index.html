@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Presentasi Ekonomi - Neraca Pembayaran </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-gold: #FFD700;
+            --gold-glow: #aa8e0b;
+            --accent-blue: #00f2ff;
+            --accent-green: #2ecc71;
+            --accent-red: #e74c3c;
+            --deep-bg: #000000;
+            --glass-bg: rgba(10, 10, 10, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-main: #ffffff;
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --particle-count: 40; 
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            cursor: none !important; /* MENGHILANGKAN KURSOR DEFAULT SECARA TOTAL */
+        }
+
+        body, html {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            background-color: var(--deep-bg);
+            color: var(--text-main);
+            font-family: 'Lato', sans-serif;
+        }
+
+        /* --- CUSTOM CURSOR STYLES --- */
+        #cursor-dot,
+        #cursor-ring {
+            position: fixed;
+            top: 0; left: 0;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Titik Tengah (Pointer Presisi) */
+        #cursor-dot {
+            width: 6px;
+            height: 6px;
+            background-color: var(--primary-gold);
+            box-shadow: 0 0 10px var(--primary-gold);
+        }
+
+        /* Lingkaran Luar (Visual Aesthetics) */
+        #cursor-ring {
+            width: 30px;
+            height: 30px;
+            border: 1px solid rgba(255, 215, 0, 0.5);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+            mix-blend-mode: difference; /* Agar tetap terlihat di background terang/gelap */
+        }
+
+        /* Efek saat klik */
+        body.is-clicking #cursor-ring {
+            width: 50px; height: 50px;
+            background-color: rgba(255, 215, 0, 0.1);
+            border-color: var(--primary-gold);
+        }
+
+        /* Cinematic Grain Overlay */
+        .noise-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 900;
+            opacity: 0.4;
+            mix-blend-mode: overlay;
+        }
+
+        .presentation-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            perspective: 1200px;
+            overflow: hidden;
+            animation: breathe 12s ease-in-out infinite;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1.1s var(--ease-out-expo), transform 1.4s var(--ease-out-expo);
+            background-size: cover;
+            background-position: center;
+            transform: scale(1.12) translateZ(0);
+            z-index: 0;
+            padding: 20px;
+            backface-visibility: hidden;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1) translateZ(0);
+            z-index: 1;
+        }
+
+        .slide::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: inherit;
+            z-index: -1;
+            filter: brightness(0.38) grayscale(30%);
+            animation: kenBurns 22s infinite alternate linear, bgPulse 6s ease-in-out infinite;
+            will-change: transform, filter;
+            transform-origin: center center;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, rgba(0,0,0,0.28) 0%, #000000 120%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .content {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1100px;
+            padding: 50px 50px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(40px) saturate(200%);
+            -webkit-backdrop-filter: blur(40px) saturate(200%);
+            border: 1px solid var(--glass-border);
+            border-top: 1px solid rgba(255,255,255,0.2);
+            border-radius: 30px;
+            box-shadow: 0 40px 100px -20px rgba(0,0,0,0.9);
+            text-align: center;
+            transform-style: preserve-3d;
+            transform: translateY(50px) rotateX(6deg);
+            opacity: 0;
+            transition: transform 0.12s linear, opacity 0.5s ease, box-shadow 0.5s ease;
+            will-change: transform, opacity;
+        }
+
+        .slide.active .content {
+            opacity: 1;
+            animation: cardEntrance 1.1s var(--ease-out-expo) forwards, floatCard 6s ease-in-out infinite;
+        }
+
+        @keyframes kenBurns { 0% { transform: scale(1) translateY(0); } 100% { transform: scale(1.12) translateY(-2.4%); } }
+        @keyframes cardEntrance { from { opacity: 0; transform: translateY(120px) scale(0.96); } 60% { transform: translateY(-8px) scale(1.02); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes floatCard { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-9px) scale(1.002); } }
+        @keyframes bgPulse { 0%,100% { filter: brightness(0.38) grayscale(30%); } 50% { filter: brightness(0.56) grayscale(20%); } }
+
+        h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            color: var(--primary-gold);
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            line-height: 1;
+            margin-bottom: 20px;
+            text-shadow: 0 0 50px rgba(255, 215, 0, 0.4);
+        }
+
+        h2 { 
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: clamp(1.5rem, 3.5vw, 2.8rem); 
+            margin-bottom: 25px; 
+            letter-spacing: -1px;
+        }
+
+        h3 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+
+        .gradient-text {
+            background: linear-gradient(110deg, #fff 20%, var(--primary-gold) 40%, #fff 60%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 3.8s linear infinite;
+        }
+        @keyframes shine { 0% { background-position: 0% center; } 100% { background-position: 100% center; } }
+
+        p { 
+            font-size: clamp(1rem, 1.8vw, 1.3rem); 
+            line-height: 1.6; 
+            margin-bottom: 20px; 
+            color: #d0d0d0;
+            font-weight: 300;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .list-group {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: flex-start;
+            margin-top: 15px;
+            text-align: left;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto; margin-right: auto;
+        }
+
+        .list-item {
+            margin-bottom: 15px;
+            font-size: clamp(1rem, 1.8vw, 1.25rem);
+            display: flex;
+            align-items: flex-start;
+            text-align: left;
+        }
+
+        .bullet {
+            width: 10px; height: 10px;
+            background: var(--primary-gold);
+            margin-right: 20px;
+            margin-top: 8px;
+            transform: rotate(45deg);
+            box-shadow: 0 0 15px var(--primary-gold);
+            flex-shrink: 0;
+            position: relative;
+        }
+        .bullet::after {
+            content: ''; position: absolute;
+            top: -4px; left: -4px; right: -4px; bottom: -4px;
+            border: 1px solid var(--primary-gold);
+            opacity: 0.5;
+            animation: spin 4s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .card-inner {
+            background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01));
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.32s ease;
+            text-align: left;
+        }
+        .card-inner:hover {
+            background: rgba(255,255,255,0.08);
+            transform: translateY(-5px);
+            border-color: var(--primary-gold);
+        }
+
+        .card-inner.green-border:hover { border-color: var(--accent-green); }
+        .card-inner.red-border:hover { border-color: var(--accent-red); }
+
+        .anim-el {
+            opacity: 0;
+            transform: translateY(40px);
+            filter: blur(14px);
+            transition: all 0.9s var(--ease-out-expo);
+            will-change: transform, opacity, filter;
+        }
+        .slide.active .anim-el.show {
+            opacity: 1;
+            transform: translateY(0) translateZ(0.01px);
+            filter: blur(0);
+        }
+
+        .gold-line {
+            width: 0; height: 3px;
+            background: var(--primary-gold);
+            margin: 20px auto;
+            box-shadow: 0 0 10px var(--primary-gold);
+        }
+        .slide.active .gold-line {
+            animation: chargeLine 2.2s cubic-bezier(0.2, 0.9, 0.2, 1.0) forwards;
+        }
+        @keyframes chargeLine {
+            0% { width: 0; transform: translateX(0); }
+            70% { width: 100px; transform: translateX(6px); }
+            100% { width: 80px; box-shadow: 0 0 32px var(--primary-gold); transform: translateX(0); }
+        }
+
+        .progress-bar {
+            position: fixed; bottom: 0; left: 0; height: 6px;
+            background: var(--primary-gold);
+            box-shadow: 0 0 20px var(--primary-gold);
+            transition: width 1s var(--ease-out-expo);
+            z-index: 1000;
+        }
+        .counter {
+            position: fixed; top: 40px; right: 40px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 3rem; font-weight: 900; 
+            color: rgba(255,255,255,0.05);
+            -webkit-text-stroke: 1px rgba(255,255,255,0.2);
+            z-index: 1000; pointer-events: none;
+        }
+
+        #particles {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 2;
+        }
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, rgba(255,240,200,1), rgba(255,215,0,0.9));
+            border-radius: 50%; opacity: 0;
+            mix-blend-mode: screen;
+        }
+        @keyframes floatParticlePath {
+            0% { transform: translate3d(var(--sx), var(--sy), 0) scale(var(--scl)); opacity: 0; }
+            50% { opacity: 0.9; }
+            100% { transform: translate3d(var(--ex), var(--ey), 0) scale(0.6); opacity: 0; }
+        }
+
+        .bg1 { background-image: url('https://images.unsplash.com/photo-1639322537228-f710d846310a?q=80&w=2232&auto=format&fit=crop'); }
+        .bg2 { background-image: url('https://images.unsplash.com/photo-1556761175-5973dc0f32e7?q=80&w=2664&auto=format&fit=crop'); }
+        .bg3 { background-image: url('https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?q=80&w=2070'); }
+        .bg5 { background-image: url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2070'); }
+        .bg8 { background-image: url('https://images.unsplash.com/photo-1611974717483-5828518546b7?q=80&w=2070'); }
+        .bg11 { background-image: url('https://images.unsplash.com/photo-1565514020176-dbf2277f373d?q=80&w=2070'); }
+        .bg12 { background-image: url('https://images.unsplash.com/photo-1518186285589-2f7649de83e0?q=80&w=1974'); }
+
+        @media (max-width: 768px) {
+            .grid-container { grid-template-columns: 1fr; }
+            .content { padding: 30px 20px; width: 92%; }
+            h1 { font-size: 2.5rem; }
+            .counter { top: 20px; right: 20px; font-size: 2rem; }
+            /* Pada mobile, kursor biasanya dihide oleh browser, tapi kita pastikan elemen custom juga hide */
+            #cursor-dot, #cursor-ring { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cursor-dot"></div>
+    <div id="cursor-ring"></div>
+
+    <div class="noise-overlay"></div>
+    <div id="particles"></div>
+    <div class="progress-bar" id="progress"></div>
+    <div class="counter" id="counter">01</div>
+
+    <div class="presentation-container">
+        
+        <div class="slide active bg1">
+            <div class="overlay"></div>
+            <div class="content">
+                <h1 class="anim-el">Neraca Pembayaran</h1>
+                <h2 class="gradient-text anim-el">Internasional (Balance of Payments)</h2>
+                <div class="gold-line"></div>
+                <p class="anim-el">Memahami Arus Keuangan Antarnegara</p>
+                <p class="anim-el" style="font-size: 0.9rem; opacity: 0.7; letter-spacing: 2px;">EKONOMI KELAS XII PRINCETON</p>
+            </div>
+        </div>
+
+        <div class="slide bg12">
+            <div class="overlay"></div>
+            <div class="content">
+                <h2 class="gradient-text anim-el">Anggota Kelompok</h2>
+                <div class="gold-line"></div>
+                
+                <div class="grid-container" style="grid-template-columns: 1fr; max-width: 600px; margin: 30px auto 0;">
+                    
+                    <div class="card-inner anim-el" style="text-align: center; border-left: 4px solid var(--primary-gold);">
+                        <h3 style="margin: 0; color: #fff;">Francesco Rau</h3>
+                    </div>
+
+                    <div class="card-inner anim-el" style="text-align: center; border-left: 4px solid var(--accent-blue);">
+                        <h3 style="margin: 0; color: #fff;">Dhava Aqil Syafiq</h3>
+                    </div>
+
+                    <div class="card-inner anim-el" style="text-align: center; border-left: 4px solid var(--accent-red);">
+                        <h3 style="margin: 0; color: #fff;">Thariq Al Ausad</h3>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="slide bg2">
+            <div class="overlay"></div>
+            <div class="content">
+                <h2 class="gradient-text anim-el">Apa itu Neraca Pembayaran?</h2>
+                <p class="anim-el"><strong>Definisi:</strong> Catatan sistematis seluruh transaksi ekonomi antara penduduk suatu negara dengan penduduk negara lain dalam kurun waktu tertentu (biasanya satu tahun).</p>
+                
+                <h3 class="anim-el" style="color: var(--primary-gold); margin-top: 20px;">Fungsi Utama:</h3>
+                <div class="list-group">
+                    <div class="list-item anim-el"><div class="bullet"></div> Mengetahui keadaan ekonomi luar negeri suatu negara.</div>
+                    <div class="list-item anim-el"><div class="bullet"></div> Bahan pertimbangan kebijakan moneter dan fiskal.</div>
+                    <div class="list-item anim-el"><div class="bullet"></div> Mengukur kemampuan negara memenuhi kewajiban internasional.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide bg3">
+            <div class="overlay"></div>
+            <div class="content">
+                <h2 class="gradient-text anim-el">Komponen Utama</h2>
+                <p class="anim-el">Secara garis besar, NPI dibagi menjadi tiga akun utama:</p>
+                
+                <div class="grid-container" style="grid-template-columns: 1fr;">
+                    <div class="card-inner anim-el" style="text-align: center;">
+                        <h3 style="color: var(--primary-gold);">1. Neraca Transaksi Berjalan</h3>
+                        <p style="margin:0;">(Current Account)</p>
+                    </div>
+                    <div class="card-inner anim-el" style="text-align: center;">
+                        <h3 style="color: var(--accent-blue);">2. Neraca Modal</h3>
+                        <p style="margin:0;">(Capital Account)</p>
+                    </div>
+                    <div class="card-inner anim-el" style="text-align: center;">
+                        <h3 style="color: #c56cf0;">3. Neraca Finansial</h3>
+                        <p style="margin:0;">(Financial Account)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide bg5">
+            <div class="overlay"></div>
+            <div class="content">
+                <h2 class="gradient-text anim-el">1. Neraca Transaksi Berjalan</h2>
+                <p class="anim-el" style="color: var(--primary-gold);">Bagian paling inti dari NPI, terdiri dari:</p>
+                
+                <div class="grid-container">
+                    <div class="card-inner anim-el">
+                        <h3>Neraca Dagang</h3>
+                        <p style="font-size: 0.95rem;">Selisih ekspor dan impor barang.</p>
+                    </div>
+                    <div class="card-inner anim-el">
+                        <h3>Neraca Jasa</h3>
+                        <p style="font-size: 0.95rem;">Transaksi jasa (transportasi, pariwisata, asuransi).</p>
+                    </div>
+                    <div class="card-inner anim-el">
+                        <h3>Pendapatan Primer</h3>
+                        <p style="font-size: 0.95rem;">Gaji tenaga kerja & hasil investasi (bunga, dividen).</p>
+                    </div>
+                    <div class="card-inner anim-el">
+                        <h3>Transfer Sekunder</h3>
+                        <p style="font-size: 0.95rem;">Hibah, hadiah, atau kiriman uang (remitansi).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide bg8">
+            <div class="overlay"></div>
+            <div class="content">
+                <h2 class="gradient-text anim-el">2. Modal & 3. Finansial</h2>
+                
+                <div class="grid-container">
+                    <div class="card-inner anim-el" style="border-left: 4px solid var(--accent-blue);">
+                        <h3 style="color: var(--accent-blue);">2. Neraca Modal</h3>
+                        <p>Transaksi aset non-finansial & non-produksi.</p>
+                        <p style="font-size: 0.9rem; color: #aaa;">Contoh: Transfer modal, perolehan paten/aset tak berwujud.</p>
+                    </div>
+                    
+                    <div class="card-inner anim-el" style="border-left: 4px solid #c56cf0;">
+                        <h3 style="color: #c56cf0;">3. Neraca Finansial</h3>
+                        <p>Mencatat perubahan kepemilikan finansial luar negeri.</p>
+                        <ul style="list-style: none; padding: 0; text-align: left; font-size: 0.9rem; margin-top: 10px;">
+                            <li style="margin-bottom: 5px;">• <strong>Investasi Langsung (FDI):</strong> Pabrik, akuisisi.</li>
+                            <li style="margin-bottom: 5px;">• <strong>Investasi Portofolio:</strong> Saham & obligasi.</li>
+                            <li>• <strong>Investasi Lainnya:</strong> Pinjaman/simpanan bank.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide bg11">
+            <div class="overlay"></div>
+            <div class="content">
+                <h2 class="gradient-text anim-el">Debet vs Kredit</h2>
+                <p class="anim-el">Mekanisme pencatatan agar neraca seimbang.</p>
+
+                <div class="grid-container">
+                    <div class="card-inner anim-el red-border" style="background: rgba(231, 76, 60, 0.08);">
+                        <h3 style="color: var(--accent-red); font-size: 2rem;">Debet (-)</h3>
+                        <p style="color: #fff; font-weight: bold;">Uang Keluar Negeri</p>
+                        <div style="text-align: left; font-size: 0.95rem; margin-top: 15px;">
+                            <p style="margin: 5px 0;">🔴 Impor Barang</p>
+                            <p style="margin: 5px 0;">🔴 Bayar Bunga Utang</p>
+                            <p style="margin: 5px 0;">🔴 Turis RI ke Luar Negeri</p>
+                        </div>
+                    </div>
+
+                    <div class="card-inner anim-el green-border" style="background: rgba(46, 204, 113, 0.08);">
+                        <h3 style="color: var(--accent-green); font-size: 2rem;">Kredit (+)</h3>
+                        <p style="color: #fff; font-weight: bold;">Uang Masuk ke Dalam Negeri</p>
+                        <div style="text-align: left; font-size: 0.95rem; margin-top: 15px;">
+                            <p style="margin: 5px 0;">🟢 Ekspor Barang</p>
+                            <p style="margin: 5px 0;">🟢 Investasi Asing Masuk</p>
+                            <p style="margin: 5px 0;">🟢 Turis Asing ke RI</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide bg12">
+            <div class="overlay"></div>
+            <div class="content">
+                <h2 class="gradient-text anim-el">Kondisi Neraca Pembayaran</h2>
+                
+                <div style="display: flex; flex-direction: column; gap: 15px; text-align: left; margin-top: 20px;">
+                    <div class="anim-el" style="background: rgba(46, 204, 113, 0.1); padding: 15px 20px; border-radius: 10px; border-left: 5px solid var(--accent-green);">
+                        <strong style="color: var(--accent-green); font-size: 1.2rem;">SURPLUS</strong> 
+                        <span style="float: right;">Kredit > Debet</span>
+                        <p style="margin: 5px 0 0 0; font-size: 0.9rem;">Cadangan devisa bertambah.</p>
+                    </div>
+
+                    <div class="anim-el" style="background: rgba(231, 76, 60, 0.1); padding: 15px 20px; border-radius: 10px; border-left: 5px solid var(--accent-red);">
+                        <strong style="color: var(--accent-red); font-size: 1.2rem;">DEFISIT</strong>
+                        <span style="float: right;">Debet > Kredit</span>
+                        <p style="margin: 5px 0 0 0; font-size: 0.9rem;">Cadangan devisa berkurang. Bisa melemahkan Rupiah.</p>
+                    </div>
+
+                    <div class="anim-el" style="background: rgba(255, 255, 255, 0.05); padding: 15px 20px; border-radius: 10px; border-left: 5px solid #fff;">
+                        <strong style="color: #fff; font-size: 1.2rem;">SEIMBANG</strong>
+                        <span style="float: right;">Kredit = Debet</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide bg3">
+            <div class="overlay"></div>
+            <div class="content">
+                <h2 class="gradient-text anim-el">Dampak Ekonomi</h2>
+                
+                <div class="grid-container" style="grid-template-columns: repeat(3, 1fr);">
+                    <div class="card-inner anim-el">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">💱</div>
+                        <h3 style="font-size: 1.1rem; color: var(--primary-gold);">Terhadap Kurs</h3>
+                        <p style="font-size: 0.85rem;">Jika Surplus, permintaan mata uang domestik naik, nilai tukar menguat.</p>
+                    </div>
+                    <div class="card-inner anim-el">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">🏷️</div>
+                        <h3 style="font-size: 1.1rem; color: var(--accent-blue);">Terhadap Harga</h3>
+                        <p style="font-size: 0.85rem;">Ekspor tinggi menaikkan pendapatan, namun jika produksi kurang bisa memicu inflasi.</p>
+                    </div>
+                    <div class="card-inner anim-el">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">👷</div>
+                        <h3 style="font-size: 1.1rem; color: var(--accent-green);">Lapangan Kerja</h3>
+                        <p style="font-size: 0.85rem;">Surplus akibat ekspor akan membuka lebih banyak lapangan kerja domestik.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide bg1">
+            <div class="overlay"></div>
+            <div class="content">
+                <h1 class="anim-el">Kesimpulan</h1>
+                <div class="gold-line"></div>
+                <h2 class="gradient-text anim-el">"Rapor" Ekonomi Internasional</h2>
+                <p class="anim-el" style="font-size: 1.2rem; max-width: 800px;">
+                    Dengan memantau NPI, pemerintah dapat menentukan apakah perlu mendorong ekspor, membatasi impor, atau menarik lebih banyak investor asing.
+                </p>
+            </div>
+        </div>
+
+        <div class="slide bg11">
+            <div class="overlay"></div>
+            <div class="content" style="padding: 80px 50px;">
+                <h1 class="anim-el" style="font-size: 5rem; letter-spacing: 5px;">TERIMA KASIH</h1>
+                <div class="gold-line"></div>
+                <p class="anim-el" style="font-size: 1.5rem; color: var(--primary-gold); margin-top: 30px;">
+                    Sesi Tanya Jawab
+                </p>
+                <div class="anim-el" style="margin-top: 50px; display: flex; justify-content: center; gap: 30px; opacity: 0.6;">
+                    <span style="font-size: 0.9rem;">Francesco Rau</span>
+                    <span style="font-size: 0.9rem;">Dhava Aqil Syafiq</span>
+                    <span style="font-size: 0.9rem;">Thariq Al Ausad</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let currentIdx = 0;
+        const slides = document.querySelectorAll('.slide');
+        const counter = document.getElementById('counter');
+        const progress = document.getElementById('progress');
+
+        // --- Custom Cursor Logic ---
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorRing = document.getElementById('cursor-ring');
+        let mouseX = window.innerWidth / 2;
+        let mouseY = window.innerHeight / 2;
+        let cursorX = mouseX;
+        let cursorY = mouseY;
+
+        // --- Particle Logic ---
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const particleCount = 40;
+            container.innerHTML = '';
+
+            for(let i=0; i<particleCount; i++) {
+                let p = document.createElement('div');
+                p.className = 'particle';
+                let size = Math.random() * 6 + 2;
+                p.style.width = size + 'px';
+                p.style.height = size + 'px';
+
+                const sx = (Math.random() * 120 - 10).toFixed(2) + 'vw';
+                const sy = (Math.random() * 120 - 10).toFixed(2) + 'vh';
+                const ex = (Math.random() * 120 - 10).toFixed(2) + 'vw';
+                const ey = (-40 - Math.random() * 80).toFixed(2) + 'vh';
+
+                p.style.setProperty('--sx', sx);
+                p.style.setProperty('--sy', sy);
+                p.style.setProperty('--ex', ex);
+                p.style.setProperty('--ey', ey);
+                p.style.setProperty('--scl', (0.6 + Math.random() * 1.1).toFixed(2));
+
+                const dur = (Math.random() * 12 + 8).toFixed(2);
+                p.style.animation = `floatParticlePath ${dur}s linear ${ (Math.random()*3).toFixed(2) }s infinite`;
+                container.appendChild(p);
+            }
+        }
+        createParticles();
+
+        function updateSlide() {
+            slides.forEach((s, i) => {
+                const isActive = i === currentIdx;
+                s.classList.toggle('active', isActive);
+                const animEls = s.querySelectorAll('.anim-el');
+                if (isActive) {
+                    animEls.forEach((el, index) => {
+                        el.style.transitionDelay = (0.12 + (index * 0.09)) + 's';
+                        setTimeout(() => el.classList.add('show'), 50);
+                    });
+                } else {
+                    animEls.forEach(el => el.classList.remove('show'));
+                }
+            });
+            counter.innerText = (currentIdx + 1).toString().padStart(2, '0');
+            progress.style.width = ((currentIdx + 1) / slides.length) * 100 + '%';
+        }
+
+        // --- Integrated Mouse Logic (Cursor & Tilt) ---
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+
+            // Update posisi titik tengah instan
+            cursorDot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`;
+
+            // 3D Tilt Effect logic (tetap dipertahankan)
+            if(window.innerWidth > 768) {
+                const activeContent = document.querySelector('.slide.active .content');
+                if(activeContent) {
+                    const rotX = (window.innerHeight/2 - e.clientY) / 40;
+                    const rotY = (window.innerWidth/2 - e.clientX) / -40;
+                    activeContent.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+                }
+            }
+        });
+
+        document.addEventListener('mousedown', () => document.body.classList.add('is-clicking'));
+        document.addEventListener('mouseup', () => document.body.classList.remove('is-clicking'));
+
+        // Smooth Cursor Animation Loop
+        function animateCursor() {
+            // Lerp (Linear Interpolation) untuk gerakan halus lingkaran luar
+            const speed = 0.15;
+            cursorX += (mouseX - cursorX) * speed;
+            cursorY += (mouseY - cursorY) * speed;
+
+            cursorRing.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0) translate(-50%, -50%)`;
+            
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // --- Navigation ---
+        function nextSlide() { currentIdx = (currentIdx + 1) % slides.length; updateSlide(); }
+        function prevSlide() { currentIdx = (currentIdx - 1 + slides.length) % slides.length; updateSlide(); }
+
+        document.body.addEventListener('click', (e) => {
+            nextSlide();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (['Space', 'ArrowRight', 'Enter', 'PageDown'].includes(e.code)) nextSlide();
+            if (['ArrowLeft', 'PageUp'].includes(e.code)) prevSlide();
+        });
+
+        updateSlide();
+        window.addEventListener('resize', () => { setTimeout(createParticles, 300); });
+    </script>
+</body>
+</html>
